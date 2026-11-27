@@ -5,7 +5,11 @@
 #   bash scripts/setup_cluster.sh 2>&1 | tee setup.log
 #
 # Cluster specifics (from scripts/cluster_discover.sh, 2026-11-27):
-#   * Lmod python modules stop at 3.10; vLLM 0.33.0 needs >= 3.11 -> /usr/bin/python3.11.
+#   * Lmod python modules stop at 3.10; vLLM 0.33.0 needs >= 3.11. /usr/bin/python3.11
+#     exists but has no Python.h (RHEL ships headers in python3.11-devel, not installed),
+#     and Triton needs them at runtime. So by default this script installs a standalone
+#     CPython 3.12.16 (astral-sh/python-build-standalone release 20261110, the build uv
+#     uses), SHA-256 pinned, into $VF_ROOT/python. Set VF_PYTHON to use another interpreter.
 #   * $HOME has a ~9.8 GB quota and is mostly full, so EVERY cache (pip, HF, triton,
 #     torch inductor, flashinfer, vllm compile) is redirected to $VF_ROOT on scratch.
 #
@@ -20,7 +24,9 @@ set -euo pipefail
 
 : "${VF_ROOT:?set VF_ROOT to a directory on scratch storage}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-PY="${VF_PYTHON:-/usr/bin/python3.11}"
+PBS_TAG=20261110
+PBS_FILE="cpython-3.12.16+${PBS_TAG}-x86_64-unknown-linux-gnu-install_only.tar.gz"
+PBS_SHA256=c2f87d4b4e8db3abddb0f116c6ccfc503d0cbdbb9ee8faacddad1b679ec12e99
 MODEL_REV=0e9e39f249a16976918f6564b8830bc894c89659
 GSM_COMMIT=3101c7d5072418e28b9008a6636bde82a006892c
 
@@ -34,6 +40,19 @@ export PIP_CACHE_DIR="$VF_ROOT/cache/pip" XDG_CACHE_HOME="$VF_ROOT/cache"
 export HF_HOME="$VF_ROOT/hf" TMPDIR="$VF_ROOT/tmp"
 
 echo "== [0/5] preflight"
+if [ -n "${VF_PYTHON:-}" ]; then
+  PY="$VF_PYTHON"
+else
+  PY="$VF_ROOT/python/bin/python3.12"
+  if [ ! -x "$PY" ]; then
+    echo "installing standalone CPython 3.12.16 (python-build-standalone $PBS_TAG, ~68 MB)"
+    curl -sfL -o "$VF_ROOT/tmp/$PBS_FILE" \
+      "https://github.com/astral-sh/python-build-standalone/releases/download/$PBS_TAG/${PBS_FILE//+/%2B}"
+    echo "$PBS_SHA256  $VF_ROOT/tmp/$PBS_FILE" | sha256sum -c -   # aborts on mismatch
+    tar -xzf "$VF_ROOT/tmp/$PBS_FILE" -C "$VF_ROOT"           # unpacks to $VF_ROOT/python
+    rm -f "$VF_ROOT/tmp/$PBS_FILE"
+  fi
+fi
 "$PY" - <<'EOF'
 import sys, sysconfig, os
 assert sys.version_info >= (3, 11), f"need Python >= 3.11, got {sys.version}"
