@@ -89,6 +89,21 @@ echo "== [1/5] venv + vllm==0.33.0 (pip shows its own progress; ~5-10 min)"
 # shellcheck disable=SC1091
 source "$VF_ROOT/venv/bin/activate"
 pip install --upgrade pip
+# llguidance (vLLM pins >=1.7.0,<1.8.0) publishes x86_64 Linux wheels only for glibc >= 2.31
+# (cp39-abi3-manylinux_2_31); the cluster is RHEL 8 with glibc 2.28, so it must be built
+# from its Rust source. The login node caps threads per user and the default parallel
+# build/link hit that cap ("Resource temporarily unavailable"), so build it alone with
+# few jobs and a single-threaded linker, then let the vllm install reuse the wheel.
+# Every other compiled dependency (vllm manylinux_2_28, xgrammar 2_28, outlines-core 2_17)
+# ships a wheel that runs on glibc 2.28.
+mkdir -p "$VF_ROOT/wheels"
+if ! ls "$VF_ROOT"/wheels/llguidance-1.7.6-*.whl >/dev/null 2>&1; then
+  echo "building llguidance 1.7.6 from source (no glibc-2.28 wheel exists; ~5-10 min)"
+  CARGO_BUILD_JOBS=2 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=2 \
+  RUSTFLAGS="-C link-arg=-Wl,--threads=1" \
+    pip wheel --no-deps "llguidance==1.7.6" -w "$VF_ROOT/wheels"
+fi
+pip install "$VF_ROOT"/wheels/llguidance-1.7.6-*.whl
 pip install "vllm==0.33.0"
 pip install -e "$REPO[dev]"
 python -c "import vllm, openai, httpx, torch; print('vllm', vllm.__version__, '| torch', torch.__version__, 'cuda', torch.version.cuda, '| openai', openai.__version__, '| httpx', httpx.__version__)"
