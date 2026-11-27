@@ -89,22 +89,43 @@ echo "== [1/5] venv + vllm==0.33.0 (pip shows its own progress; ~5-10 min)"
 # shellcheck disable=SC1091
 source "$VF_ROOT/venv/bin/activate"
 pip install --upgrade pip
-# llguidance (vLLM pins >=1.7.0,<1.8.0) publishes x86_64 Linux wheels only for glibc >= 2.31
-# (cp39-abi3-manylinux_2_31); the cluster is RHEL 8 with glibc 2.28, so it must be built
-# from its Rust source. The login node caps threads per user and the default parallel
-# build/link hit that cap ("Resource temporarily unavailable"), so build it alone with
-# few jobs and a single-threaded linker, then let the vllm install reuse the wheel.
-# Every other compiled dependency (vllm manylinux_2_28, xgrammar 2_28, outlines-core 2_17)
-# ships a wheel that runs on glibc 2.28.
-mkdir -p "$VF_ROOT/wheels"
-if ! ls "$VF_ROOT"/wheels/llguidance-1.7.6-*.whl >/dev/null 2>&1; then
-  echo "building llguidance 1.7.6 from source (no glibc-2.28 wheel exists; ~5-10 min)"
-  CARGO_BUILD_JOBS=2 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=2 \
-  RUSTFLAGS="-C link-arg=-Wl,--threads=1" \
-    pip wheel --no-deps "llguidance==1.7.6" -w "$VF_ROOT/wheels"
-fi
-pip install "$VF_ROOT"/wheels/llguidance-1.7.6-*.whl
-pip install "vllm==0.33.0"
+# vLLM 0.33.0 and all of its pinned dependencies EXCEPT llguidance.
+#   * llguidance (vLLM pins >=1.7.0,<1.8.0) ships x86_64 Linux wheels only for glibc >= 2.31
+#     (cp39-abi3-manylinux_2_31); the cluster is RHEL 8, glibc 2.28. Building it from Rust
+#     source on the login node crashes rustc/lld at the per-user thread cap, even at
+#     CARGO_BUILD_JOBS=2. Every other compiled dep has a glibc-2.28 wheel
+#     (vllm manylinux_2_28, xgrammar 2_28, outlines-core 2_17).
+#   * Why omitting it is safe here: vLLM only ever imports it lazily, for the "guidance"
+#     structured-output backend (v1/structured_output/backend_guidance.py:27-34 is a
+#     TYPE_CHECKING import + LazyLoader; tokenizers/mistral.py:41-42 is TYPE_CHECKING only),
+#     and mistral_common needs it only for its optional "guidance" extra, which vLLM does
+#     not request. This harness never sends structured-output requests (client.py).
+#   * Verified below: llguidance is absent AND every vLLM module the harness uses imports.
+pip install --no-deps "vllm==0.33.0"
+python - "$VF_ROOT/vllm-requirements.txt" <<'EOF'
+import sys
+from importlib.metadata import requires
+from pip._vendor.packaging.requirements import Requirement
+keep, dropped = [], []
+for line in requires("vllm") or []:
+    r = Requirement(line)
+    if r.marker is not None and not r.marker.evaluate({"extra": ""}):
+        continue                      # extras-only or other-platform requirement
+    (dropped if r.name.lower() == "llguidance" else keep).append(str(r).split(";")[0].strip())
+open(sys.argv[1], "w").write("\n".join(keep) + "\n")
+print(f"{len(keep)} vLLM requirements kept, dropped: {dropped}")
+EOF
+pip install -r "$VF_ROOT/vllm-requirements.txt"
+python - <<'EOF'
+import importlib.util
+assert importlib.util.find_spec("llguidance") is None, "unexpected: llguidance installed"
+import vllm
+from vllm.entrypoints.openai import api_server  # noqa: F401  (the server we launch)
+from vllm.v1.core.sched.scheduler import Scheduler  # noqa: F401  (plugin hook target)
+from vllm.v1.engine.core import EngineCore  # noqa: F401
+from vllm.v1.structured_output import StructuredOutputManager  # noqa: F401  (imports backend_guidance)
+print("vllm", vllm.__version__, "imports OK without llguidance")
+EOF
 pip install -e "$REPO[dev]"
 python -c "import vllm, openai, httpx, torch; print('vllm', vllm.__version__, '| torch', torch.__version__, 'cuda', torch.version.cuda, '| openai', openai.__version__, '| httpx', httpx.__version__)"
 

@@ -124,3 +124,8 @@ plugin touches.
   that real KV-load and encoder-cache failures use; we choose which request enters it.
 - **The plugin patches internal APIs.** It refuses to run on any vLLM other than 0.33.0 unless
   explicitly overridden.
+- **One vLLM dependency is not installed on the cluster.** `llguidance` has no wheel for its
+  glibc 2.28, and building it from source fails on the login node. vLLM loads it only for
+  the "guidance" structured-output backend, which these experiments never use. The setup
+  script installs every other pinned dependency and checks that the server and engine
+  modules import without it.
