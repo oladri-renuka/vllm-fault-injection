@@ -23,6 +23,11 @@
 set -euo pipefail
 
 : "${VF_ROOT:?set VF_ROOT to a directory on scratch storage}"
+# Isolate from whatever the login shell exports for other projects: a PYTHONPATH that
+# points into another project's venv broke pip on the cluster (PermissionError while
+# scanning it), and would mix foreign packages into vLLM's environment.
+unset PYTHONPATH PYTHONHOME PYTHONSTARTUP
+export PYTHONNOUSERSITE=1
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PBS_TAG=20261110
 PBS_FILE="cpython-3.12.16+${PBS_TAG}-x86_64-unknown-linux-gnu-install_only.tar.gz"
@@ -120,6 +125,8 @@ echo "== [4/5] tests (incl. every vLLM hook checked against the installed 0.33.0
 echo "== [5/5] writing $VF_ROOT/env.sh"
 cat > "$VF_ROOT/env.sh" <<EOF
 # source this in every job
+unset PYTHONPATH PYTHONHOME PYTHONSTARTUP
+export PYTHONNOUSERSITE=1
 source "$VF_ROOT/venv/bin/activate"
 export HF_HOME="$VF_ROOT/hf" HF_HUB_OFFLINE=1
 export XDG_CACHE_HOME="$VF_ROOT/cache" PIP_CACHE_DIR="$VF_ROOT/cache/pip"
