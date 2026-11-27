@@ -1,0 +1,31 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": false,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F02_engine_sigkill_nonstream",
+  "title": "EngineCore SIGKILL mid-decode, non-streaming",
+  "hypothesis": "Non-streaming requests get an HTTP 500 with the generic EngineDeadError.CLIENT_MESSAGE, and the API server exits afterwards.",
+  "fault": {
+    "kind": "engine_sigkill",
+    "trigger": {
+      "request_index": 3,
+      "after_output_tokens": 32
+    }
+  }
+}

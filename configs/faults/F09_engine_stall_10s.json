@@ -1,0 +1,34 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F09_engine_stall_10s",
+  "title": "Engine busy loop blocked for 10 s",
+  "hypothesis": "Nothing fails: every request is LATENCY_CLIFF with identical tokens. No watchdog notices a 10 s stall (the liveness monitor only checks process death).",
+  "fault": {
+    "kind": "engine_stall",
+    "trigger": {
+      "request_index": 3,
+      "after_output_tokens": 32
+    },
+    "params": {
+      "seconds": 10
+    }
+  }
+}

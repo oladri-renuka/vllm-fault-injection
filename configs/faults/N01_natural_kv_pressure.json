@@ -1,0 +1,33 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "N01_natural_kv_pressure",
+  "title": "Natural KV-cache exhaustion: preemption storm from a small cache",
+  "hypothesis": "160 blocks x 16 tokens = 2560 tokens of KV. Prefix caching shares the ~1.2k-token 8-shot header, but each request still needs ~350 private tokens (question + up to 256 generated), so only ~3 of 8 fit and the scheduler must preempt repeatedly. With batch invariance, outputs still match the unpressured baseline; only latency changes.",
+  "fault": {
+    "kind": "none"
+  },
+  "trial_server_args": [
+    "--max-model-len",
+    "8192",
+    "--num-gpu-blocks-override",
+    "160"
+  ]
+}

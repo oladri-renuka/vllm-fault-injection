@@ -1,0 +1,36 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 40,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F19_oom_long_context",
+  "title": "Real CUDA OOM while long-context prefills are still in flight",
+  "hypothesis": "With ~6k-token prompts, chunked prefill of the later requests is still running when request 0 emits its first token; a prefill chunk needs fresh activation memory, so the OOM fires within a step or two and kills every request, including ones that never produced a token (EMPTY or CLEAN_ERROR depending on whether headers were sent).",
+  "fault": {
+    "kind": "cuda_oom_balloon",
+    "trigger": {
+      "request_index": 0,
+      "after_output_tokens": 1
+    },
+    "params": {
+      "leave_mib": 0,
+      "hold_steps": -1,
+      "empty_cache": true
+    }
+  }
+}

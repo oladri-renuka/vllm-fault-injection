@@ -1,0 +1,8 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+results/*
+!results/.gitkeep
+vfault-*.out
+data/
+models/

@@ -1,0 +1,36 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F07_cuda_oom_balloon_cached",
+  "title": "GPU memory filled, allocator cache left to vLLM",
+  "hypothesis": "vLLM pre-reserves KV cache and keeps its activation blocks cached, so taking only the device's free memory does not cause an OOM: every request is OK.",
+  "fault": {
+    "kind": "cuda_oom_balloon",
+    "trigger": {
+      "request_index": 3,
+      "after_output_tokens": 32
+    },
+    "params": {
+      "leave_mib": 0,
+      "hold_steps": -1,
+      "empty_cache": false
+    }
+  }
+}

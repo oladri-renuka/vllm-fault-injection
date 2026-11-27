@@ -1,0 +1,35 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192",
+    "--enable-fault-tolerance",
+    "--data-parallel-rank",
+    "0"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F05_engine_exception_ft",
+  "title": "Same exception with --enable-fault-tolerance + retry",
+  "hypothesis": "FT mode aborts every in-flight request (on_fault -> FINISHED_ABORTED) and abort is not an error finish (_raise_if_error only checks 'error'), so streams end with finish_reason='abort' and [DONE]: TRUNCATED_FLAGGED, invisible to callers that only check for 'length'. vLLM may also refuse this config for a dense model (arg_utils.py:2450 needs external-LB DP).",
+  "fault": {
+    "kind": "engine_exception",
+    "trigger": {
+      "request_index": 3,
+      "after_output_tokens": 32
+    }
+  },
+  "ft_retry_after_s": 2.0
+}

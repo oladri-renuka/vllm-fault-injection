@@ -1,0 +1,31 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": false,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F16_request_error_nonstream",
+  "title": "Per-request error, non-streaming",
+  "hypothesis": "The target gets an HTTP error status from GenerationError (chat_completion/serving.py:988-990), others OK.",
+  "fault": {
+    "kind": "request_error",
+    "trigger": {
+      "request_index": 3,
+      "after_output_tokens": 32
+    }
+  }
+}

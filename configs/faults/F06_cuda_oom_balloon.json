@@ -1,0 +1,36 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F06_cuda_oom_balloon",
+  "title": "Real CUDA OOM: device filled after the allocator cache is released",
+  "hypothesis": "Decode steps replay CUDA graphs from a private memory pool, so the first real allocation failure comes from code outside the graphs (sampler / logprobs); the OOM escapes the step and kills the engine like F04.",
+  "fault": {
+    "kind": "cuda_oom_balloon",
+    "trigger": {
+      "request_index": 3,
+      "after_output_tokens": 32
+    },
+    "params": {
+      "leave_mib": 0,
+      "hold_steps": -1,
+      "empty_cache": true
+    }
+  }
+}

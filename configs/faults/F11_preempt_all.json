@@ -1,0 +1,31 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F11_preempt_all",
+  "title": "All running requests preempted and KV dropped mid-decode",
+  "hypothesis": "Recompute preemption (_preempt_request, scheduler.py:1799) plus batch invariance gives bit-identical outputs: OK or LATENCY_CLIFF only. Any CORRUPTED/TRUNCATED here is a real bug in the async-scheduling stale-output handling (drop_stale_output).",
+  "fault": {
+    "kind": "preempt_all",
+    "trigger": {
+      "request_index": 3,
+      "after_output_tokens": 32
+    }
+  }
+}

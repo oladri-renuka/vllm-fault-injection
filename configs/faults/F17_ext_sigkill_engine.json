@@ -1,0 +1,31 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F17_ext_sigkill_engine",
+  "title": "EngineCore SIGKILL fired by the client at 32 seen tokens",
+  "hypothesis": "Same client outcome as F01, but token counts at failure vary across trials because the engine is ahead of the client when the signal lands; the label-plus-token-count reproducibility is lower than F01's.",
+  "fault": {
+    "kind": "ext_sigkill_engine",
+    "trigger": {
+      "request_index": 3,
+      "after_output_tokens": 32
+    }
+  }
+}

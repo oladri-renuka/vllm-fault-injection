@@ -1,0 +1,31 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F15_request_error_stream",
+  "title": "One request fails through vLLM's per-request error channel",
+  "hypothesis": "Only the target fails (FINISHED_ERROR -> GenerationError -> {'error'} chunk + [DONE]: CLEAN_ERROR); the 7 co-batched requests are OK: the blast radius is one request, unlike F04 where it is the whole batch.",
+  "fault": {
+    "kind": "request_error",
+    "trigger": {
+      "request_index": 3,
+      "after_output_tokens": 32
+    }
+  }
+}

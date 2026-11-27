@@ -1,0 +1,27 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F00_control",
+  "title": "No fault (harness false-positive control)",
+  "hypothesis": "With nothing injected every request is OK; any other label is a harness false positive and bounds the error of every other entry.",
+  "fault": {
+    "kind": "none"
+  }
+}

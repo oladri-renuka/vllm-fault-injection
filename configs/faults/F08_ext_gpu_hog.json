@@ -1,0 +1,35 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F08_ext_gpu_hog",
+  "title": "Co-tenant process grabs the GPU's free memory",
+  "hypothesis": "As F07 from outside: the hog takes whatever vLLM left free (1 - gpu_memory_utilization), vLLM continues unaffected.",
+  "fault": {
+    "kind": "ext_gpu_hog",
+    "trigger": {
+      "request_index": 3,
+      "after_output_tokens": 32
+    },
+    "params": {
+      "gib": 40,
+      "hold_s": 30
+    }
+  }
+}

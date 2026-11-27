@@ -1,0 +1,32 @@
+{
+  "server_args": [
+    "--max-model-len",
+    "8192"
+  ],
+  "server_env": {
+    "VLLM_BATCH_INVARIANT": "1",
+    "VLLM_KEEP_ALIVE_ON_ENGINE_DEATH": "1"
+  },
+  "workload": {
+    "n_requests": 8,
+    "shots": 8,
+    "max_tokens": 256,
+    "stream": true,
+    "seed": 0,
+    "admission_barrier": true
+  },
+  "trials": 5,
+  "baseline_runs": 3,
+  "client_read_timeout_s": 120.0,
+  "post_fault_probe": true,
+  "id": "F03_engine_sigkill_keepalive",
+  "title": "EngineCore SIGKILL with VLLM_KEEP_ALIVE_ON_ENGINE_DEATH=1",
+  "hypothesis": "The API server stays up with a dead engine: /health is not 200 and every later request fails, so the post-fault probe is a CLEAN_ERROR, not SERVER_DOWN.",
+  "fault": {
+    "kind": "engine_sigkill",
+    "trigger": {
+      "request_index": 3,
+      "after_output_tokens": 32
+    }
+  }
+}
