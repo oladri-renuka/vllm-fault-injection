@@ -2,9 +2,11 @@
 # Full catalogue: every spec in configs/faults, 5 trials each. Estimated 4-5 GPU-hours.
 # Resumable: --skip-done skips experiments that already have a summary.json, so a job
 # that hits its time limit can simply be resubmitted.
-#   sbatch -p <gpu-partition> -A <account> --gres=gpu:<a100|h100>:1 slurm/catalogue.sbatch
+#   sbatch -A <account> slurm/catalogue.sbatch     (defaults: -p gpu-h100 --gres=gpu:h100:1)
 #SBATCH --job-name=vfault-catalogue
 #SBATCH --time=08:00:00
+#SBATCH --partition=gpu-h100
+#SBATCH --gres=gpu:h100:1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G

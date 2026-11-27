@@ -3,11 +3,13 @@
 # the NVIDIA driver version (decides which CUDA build of torch/vLLM will load),
 # GPU model and memory, and CPU/RAM on the node. Costs ~0.1 GPU-hour.
 #
-# Submit AFTER filling the partition and account from cluster_env.txt:
-#   sbatch -p <gpu-partition> -A <account> --gres=gpu:a100:1 scripts/gpu_probe.sbatch
-# (use gpu:h100:1 to probe an H100 node instead)
+# Partition and GPU default to gpu-h100 / 1x H100 (override with -p / --gres):
+#   sbatch -A <account> scripts/gpu_probe.sbatch
+# (-p gpu-a100 --gres=gpu:a100:1 probes an A100 node instead)
 #SBATCH --job-name=vfault-probe
 #SBATCH --time=00:05:00
+#SBATCH --partition=gpu-h100
+#SBATCH --gres=gpu:h100:1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G

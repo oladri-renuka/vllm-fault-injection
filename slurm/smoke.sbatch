@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Smoke test, ~20 min on one GPU: the fault-free control (does the harness report OK
 # for everything?) and one fault from each trigger side, 2 trials each.
-#   sbatch -p <gpu-partition> -A <account> --gres=gpu:<a100|h100>:1 slurm/smoke.sbatch
+#   sbatch -A <account> slurm/smoke.sbatch     (defaults: -p gpu-h100 --gres=gpu:h100:1)
 #SBATCH --job-name=vfault-smoke
 #SBATCH --time=01:00:00
+#SBATCH --partition=gpu-h100
+#SBATCH --gres=gpu:h100:1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
