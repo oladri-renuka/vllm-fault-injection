@@ -89,42 +89,28 @@ echo "== [1/5] venv + vllm==0.33.0 (pip shows its own progress; ~5-10 min)"
 # shellcheck disable=SC1091
 source "$VF_ROOT/venv/bin/activate"
 pip install --upgrade pip
-# vLLM 0.33.0 and all of its pinned dependencies EXCEPT llguidance.
-#   * llguidance (vLLM pins >=1.7.0,<1.8.0) ships x86_64 Linux wheels only for glibc >= 2.31
-#     (cp39-abi3-manylinux_2_31); the cluster is RHEL 8, glibc 2.28. Building it from Rust
-#     source on the login node crashes rustc/lld at the per-user thread cap, even at
-#     CARGO_BUILD_JOBS=2. Every other compiled dep has a glibc-2.28 wheel
-#     (vllm manylinux_2_28, xgrammar 2_28, outlines-core 2_17).
-#   * Why omitting it is safe here: vLLM only ever imports it lazily, for the "guidance"
-#     structured-output backend (v1/structured_output/backend_guidance.py:27-34 is a
-#     TYPE_CHECKING import + LazyLoader; tokenizers/mistral.py:41-42 is TYPE_CHECKING only),
-#     and mistral_common needs it only for its optional "guidance" extra, which vLLM does
-#     not request. This harness never sends structured-output requests (client.py).
-#   * Verified below: llguidance is absent AND every vLLM module the harness uses imports.
-pip install --no-deps "vllm==0.33.0"
-python - "$VF_ROOT/vllm-requirements.txt" <<'EOF'
-import sys
-from importlib.metadata import requires
-from pip._vendor.packaging.requirements import Requirement
-keep, dropped = [], []
-for line in requires("vllm") or []:
-    r = Requirement(line)
-    if r.marker is not None and not r.marker.evaluate({"extra": ""}):
-        continue                      # extras-only or other-platform requirement
-    (dropped if r.name.lower() == "llguidance" else keep).append(str(r).split(";")[0].strip())
-open(sys.argv[1], "w").write("\n".join(keep) + "\n")
-print(f"{len(keep)} vLLM requirements kept, dropped: {dropped}")
-EOF
-pip install -r "$VF_ROOT/vllm-requirements.txt"
+# llguidance 1.7.6 (vLLM pins >=1.7.0,<1.8.0) has no wheel for glibc 2.28 and must be built
+# from source; vLLM cannot import without it (backend_guidance.py:219 evaluates the class
+# annotation `llguidance.LLMatcher` at import time). Building on the login node crashes at
+# the per-user thread cap, so scripts/build_llguidance.sh compiles it offline on a CPU node.
+if ! ls "$VF_ROOT"/wheels/llguidance-1.7.6-*.whl >/dev/null 2>&1; then
+  echo "llguidance wheel not built yet. Run, then re-run this script:"
+  echo "  bash scripts/build_llguidance.sh prepare                    # here, login node"
+  echo "  sbatch -A <account> scripts/build_llguidance.sbatch     # CPU node, ~10 min"
+  exit 3
+fi
+pip install "$VF_ROOT"/wheels/llguidance-1.7.6-*.whl
+pip install "vllm==0.33.0"   # full, normal dependency resolution
+pip check || echo "WARNING: pip check reported the conflicts above"
 python - <<'EOF'
-import importlib.util
-assert importlib.util.find_spec("llguidance") is None, "unexpected: llguidance installed"
 import vllm
 from vllm.entrypoints.openai import api_server  # noqa: F401  (the server we launch)
 from vllm.v1.core.sched.scheduler import Scheduler  # noqa: F401  (plugin hook target)
 from vllm.v1.engine.core import EngineCore  # noqa: F401
-from vllm.v1.structured_output import StructuredOutputManager  # noqa: F401  (imports backend_guidance)
-print("vllm", vllm.__version__, "imports OK without llguidance")
+from vllm.v1.structured_output import StructuredOutputManager  # noqa: F401
+import llguidance  # noqa: F401
+from importlib.metadata import version
+print("vllm", vllm.__version__, "| llguidance", version("llguidance"), "| imports OK")
 EOF
 pip install -e "$REPO[dev]"
 python -c "import vllm, openai, httpx, torch; print('vllm', vllm.__version__, '| torch', torch.__version__, 'cuda', torch.version.cuda, '| openai', openai.__version__, '| httpx', httpx.__version__)"
