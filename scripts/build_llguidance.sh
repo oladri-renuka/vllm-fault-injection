@@ -39,8 +39,13 @@ toolchain_bin() {
 case "${1:-}" in
 prepare)
   echo "== [1/4] llguidance $VER sdist"
-  pip download --no-deps --no-binary :all: "llguidance==$VER" -d "$SRC"
-  SDIST=$(ls "$SRC"/llguidance-$VER.tar.gz)
+  # Fetched directly, not with `pip download --no-binary :all:`: pip prepares the sdist's
+  # metadata, which installs its build backend (maturin) from source too. maturin is Rust,
+  # so that compiles on the login node and stalls. URL and hash from
+  # https://pypi.org/pypi/llguidance/1.7.6/json (the sdist entry).
+  SDIST="$SRC/llguidance-$VER.tar.gz"
+  curl -sfL -o "$SDIST" "https://files.pythonhosted.org/packages/da/91/6bc8bb503dc259e46d253b5424385a54fe06c38a4c7a12befe69a3c2455a/llguidance-$VER.tar.gz"
+  echo "db7febbe412ed2015501904646750071d7e00e6df7f85c4b956ad4f206fd2df7  $SDIST" | sha256sum -c -
   rm -rf "$SRC/llguidance-$VER" && tar -xzf "$SDIST" -C "$SRC"
   echo "== [2/4] build backend (version range taken from the sdist's pyproject.toml)"
   REQ=$(python - "$SRC/llguidance-$VER/pyproject.toml" <<'EOF'
