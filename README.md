@@ -124,4 +124,4 @@ plugin touches.
   that real KV-load and encoder-cache failures use; we choose which request enters it.
 - **The plugin patches internal APIs.** It refuses to run on any vLLM other than 0.33.0 unless
   explicitly overridden.
-- **One vLLM dependency is built from source on the cluster.** `llguidance` has no wheel for RHEL 8's glibc 2.28, and compiling it on the login node fails at the per-user thread limit. `scripts/build_llguidance.sh` downloads its source and crates on the login node, then compiles it offline on a CPU node. vLLM is then installed with its full, unmodified dependency set.
+- **llguidance on RHEL 8.** `llguidance`'s published Linux wheels target glibc ≥ 2.31, and the cluster runs glibc 2.28. On our the cluster venv, an `llguidance` that imports together with vLLM 0.33.0's structured-output module was already installed, so `setup_cluster.sh` keeps any importable 1.7.x. If none is present, `scripts/build_llguidance.sh` builds one offline on a CPU node. vLLM itself is installed with its full, unmodified dependency set.

@@ -28,6 +28,10 @@ set -euo pipefail
 # scanning it), and would mix foreign packages into vLLM's environment.
 unset PYTHONPATH PYTHONHOME PYTHONSTARTUP
 export PYTHONNOUSERSITE=1
+# Login nodes cap each user at 256 threads; OpenBLAS/OpenMP size their pools to the core
+# count, so importing numpy/torch/vllm here hangs or fails without these. Login-node only:
+# env.sh (used by GPU jobs) does not set them.
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 PBS_TAG=20261110
 PBS_FILE="cpython-3.12.16+${PBS_TAG}-x86_64-unknown-linux-gnu-install_only.tar.gz"
@@ -93,13 +97,17 @@ pip install --upgrade pip
 # from source; vLLM cannot import without it (backend_guidance.py:219 evaluates the class
 # annotation `llguidance.LLMatcher` at import time). Building on the login node crashes at
 # the per-user thread cap, so scripts/build_llguidance.sh compiles it offline on a CPU node.
-if ! ls "$VF_ROOT"/wheels/llguidance-1.7.6-*.whl >/dev/null 2>&1; then
-  echo "llguidance wheel not built yet. Run, then re-run this script:"
+# If a usable llguidance (1.7.x, the range vLLM pins) already imports in the venv, it is kept.
+if python -c "import llguidance, importlib.metadata as m, sys; v=m.version('llguidance'); print('llguidance', v, 'already installed'); sys.exit(0 if v.startswith('1.7.') else 1)" 2>/dev/null; then
+  :
+elif ls "$VF_ROOT"/wheels/llguidance-1.7.6-*.whl >/dev/null 2>&1; then
+  pip install "$VF_ROOT"/wheels/llguidance-1.7.6-*.whl
+else
+  echo "llguidance not installed and no wheel built yet. Run, then re-run this script:"
   echo "  bash scripts/build_llguidance.sh prepare                    # here, login node"
   echo "  sbatch -A <account> scripts/build_llguidance.sbatch     # CPU node, ~10 min"
   exit 3
 fi
-pip install "$VF_ROOT"/wheels/llguidance-1.7.6-*.whl
 pip install "vllm==0.33.0"   # full, normal dependency resolution
 pip check || echo "WARNING: pip check reported the conflicts above"
 python - <<'EOF'
