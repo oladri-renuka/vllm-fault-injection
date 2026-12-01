@@ -5,7 +5,8 @@
     "--no-async-scheduling"
   ],
   "server_env": {
-    "VLLM_BATCH_INVARIANT": "1"
+    "VLLM_BATCH_INVARIANT": "1",
+    "VLLM_USE_FLASHINFER_SAMPLER": "0"
   },
   "workload": {
     "n_requests": 8,

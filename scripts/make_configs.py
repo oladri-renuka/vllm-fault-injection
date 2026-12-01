@@ -5,6 +5,12 @@ Shared base, so experiments differ only in the thing they vary:
   * VLLM_BATCH_INVARIANT=1, so a fault-free rerun is bit-identical regardless of batch
     composition. Any token difference after a fault is then attributable to the fault,
     not to batching numerics. (F13 drops this on purpose to show what it buys.)
+  * VLLM_USE_FLASHINFER_SAMPLER=0. vLLM 0.33.0 enables FlashInfer's top-k/top-p sampler by
+    default (envs.py:887-891), and its support check (topk_topp_sampler.py:69-100) tests
+    the GPU architecture but not whether nvcc exists to JIT-compile the kernel. The cluster's
+    GPU nodes have no nvcc, so the engine died in its startup sampler warm-up (smoke job
+    24365221). With 0, vLLM uses its PyTorch sampler (forward_native). Decoding here is
+    greedy (temperature 0, client.py), which takes the argmax, so no output token changes.
   * 8 concurrent GSM8K requests, 8-shot, max_tokens 256, admitted at one engine step
     through /pause?mode=keep -> /resume.
   * Target: request 3, fault after its 32nd output token. Llama-3.1-8B's GSM8K chains of
@@ -23,7 +29,7 @@ from pathlib import Path
 
 BASE = {
     "server_args": ["--max-model-len", "8192"],
-    "server_env": {"VLLM_BATCH_INVARIANT": "1"},
+    "server_env": {"VLLM_BATCH_INVARIANT": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"},
     "workload": {"n_requests": 8, "shots": 8, "max_tokens": 256, "stream": True, "seed": 0,
                  "admission_barrier": True},
     "trials": 5,
@@ -147,7 +153,10 @@ EXPS = [
                     "since the request races the engine loop."),
     dict(id="N01_natural_kv_pressure", title="Natural KV-cache exhaustion: preemption storm from a small cache",
          fault={"kind": "none"},
-         trial_server_args=["--max-model-len", "8192", "--num-gpu-blocks-override", "160"],
+         # max-model-len must fit in the forced cache: with 8192, vLLM refuses to start
+         # ("estimated maximum model length is 2544", catalogue job 24370178). The longest
+         # request here is ~1.2k prompt + 256 generated tokens, so 2544 cuts nothing.
+         trial_server_args=["--max-model-len", "2544", "--num-gpu-blocks-override", "160"],
          hypothesis="160 blocks x 16 tokens = 2560 tokens of KV. Prefix caching shares the "
                     "~1.2k-token 8-shot header, but each request still needs ~350 private "
                     "tokens (question + up to 256 generated), so only ~3 of 8 fit and the "

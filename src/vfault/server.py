@@ -56,7 +56,11 @@ def read_events(path: Path) -> list[dict]:
 
 def start(model: str, port: int, args: tuple[str, ...], env_extra: dict[str, str],
           plugin_spec: dict, run_dir: Path, instance: int,
-          ready_timeout_s: float = 1200.0) -> ServerInstance:
+          ready_timeout_s: float | None = None) -> ServerInstance:
+    if ready_timeout_s is None:
+        # Startup time depends on the filesystem the runtime is read from (16.5 min just to
+        # import vLLM from the cluster's Lustre scratch, smoke job 24361179), so it is set per site.
+        ready_timeout_s = float(os.environ.get("VFAULT_READY_TIMEOUT_S", "1200"))
     run_dir.mkdir(parents=True, exist_ok=True)
     spec_path = run_dir / f"plugin_spec.i{instance}.json"
     spec_path.write_text(json.dumps(plugin_spec, indent=2))

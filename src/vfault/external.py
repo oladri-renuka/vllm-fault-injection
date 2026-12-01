@@ -86,8 +86,19 @@ class ExternalInjector:
         gib, hold = float(self.params.get("gib", 8)), float(self.params.get("hold_s", 30))
         self.hog = subprocess.Popen([sys.executable, "-c", _HOG, str(gib), str(hold)],
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        line = self.hog.stdout.readline().strip()
-        rec.update(gib=gib, hold_s=hold, hog_pid=self.hog.pid, hog_report=line)
+        # torch may print allocator warnings before HOG_READY (catalogue job 24370178 recorded
+        # only such a warning), so read until the report line, keeping the rest as context.
+        other: list[str] = []
+        got = None
+        for line in self.hog.stdout:
+            line = line.strip()
+            if line.startswith("HOG_READY"):
+                got = int(line.split()[1])
+                break
+            other.append(line[:200])
+        rec.update(gib=gib, hold_s=hold, hog_pid=self.hog.pid, hog_bytes=got,
+                   hog_gib=None if got is None else round(got / (1 << 30), 2),
+                   hog_other_output=other[-5:])
 
     def cleanup(self) -> None:
         if self.hog is not None and self.hog.poll() is None:

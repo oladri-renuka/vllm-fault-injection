@@ -1,0 +1,100 @@
+{
+  "vfault": "0.1.0",
+  "vllm": "0.33.0",
+  "openai_sdk": "3.60.0",
+  "httpx": "0.29.0",
+  "gpu": "NVIDIA H100 80GB HBM3, 595.71.05, 81559 MiB",
+  "model": "$VF_ROOT/models/Llama-3.1-8B-Instruct",
+  "spec": {
+    "id": "F19_oom_long_context",
+    "title": "Real CUDA OOM while long-context prefills are still in flight",
+    "hypothesis": "With ~6k-token prompts, chunked prefill of the later requests is still running when request 0 emits its first token; a prefill chunk needs fresh activation memory, so the OOM fires within a step or two and kills every request, including ones that never produced a token (EMPTY or CLEAN_ERROR depending on whether headers were sent).",
+    "fault": {
+      "kind": "cuda_oom_balloon",
+      "trigger": {
+        "request_index": 0,
+        "after_output_tokens": 1
+      },
+      "params": {
+        "leave_mib": 0,
+        "hold_steps": -1,
+        "empty_cache": true
+      }
+    },
+    "workload": {
+      "n_requests": 8,
+      "shots": 40,
+      "max_tokens": 256,
+      "stream": true,
+      "seed": 0,
+      "admission_barrier": true
+    },
+    "server_args": [
+      "--max-model-len",
+      "8192"
+    ],
+    "server_env": {
+      "VLLM_BATCH_INVARIANT": "1",
+      "VLLM_USE_FLASHINFER_SAMPLER": "0"
+    },
+    "trial_server_args": null,
+    "trials": 5,
+    "baseline_runs": 3,
+    "client_read_timeout_s": 120.0,
+    "post_fault_probe": true,
+    "ft_retry_after_s": null
+  },
+  "spec_digest": "b0a03a09510a",
+  "gsm8k_commit": "3101c7d5072418e28b9008a6636bde82a006892c",
+  "items": [
+    {
+      "index": 0,
+      "test_row": 788,
+      "gold": "100",
+      "prompt_chars": 23018
+    },
+    {
+      "index": 1,
+      "test_row": 861,
+      "gold": "30",
+      "prompt_chars": 23076
+    },
+    {
+      "index": 2,
+      "test_row": 82,
+      "gold": "623",
+      "prompt_chars": 22938
+    },
+    {
+      "index": 3,
+      "test_row": 530,
+      "gold": "36",
+      "prompt_chars": 23137
+    },
+    {
+      "index": 4,
+      "test_row": 1047,
+      "gold": "10",
+      "prompt_chars": 23142
+    },
+    {
+      "index": 5,
+      "test_row": 995,
+      "gold": "12",
+      "prompt_chars": 23000
+    },
+    {
+      "index": 6,
+      "test_row": 829,
+      "gold": "14000",
+      "prompt_chars": 23134
+    },
+    {
+      "index": 7,
+      "test_row": 621,
+      "gold": "3000",
+      "prompt_chars": 23037
+    }
+  ],
+  "started": "2026-12-01T14:46:53-0500"
+}

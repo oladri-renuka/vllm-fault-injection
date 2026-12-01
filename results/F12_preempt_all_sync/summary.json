@@ -1,0 +1,55 @@
+{
+  "id": "F12_preempt_all_sync",
+  "title": "Same as F11 with async scheduling off",
+  "kind": "preempt_all",
+  "trigger_side": "engine",
+  "baseline_deterministic": 8,
+  "baseline_of": 8,
+  "trials": 5,
+  "label_counts": {
+    "OK": 16,
+    "LATENCY_CLIFF": 24
+  },
+  "reproducible_labels": "3/5",
+  "reproducible_labels_and_token_counts": "3/5",
+  "grief_quorum_met": false,
+  "modal_signature": [
+    [
+      0,
+      "LATENCY_CLIFF"
+    ],
+    [
+      1,
+      "LATENCY_CLIFF"
+    ],
+    [
+      2,
+      "LATENCY_CLIFF"
+    ],
+    [
+      3,
+      "LATENCY_CLIFF"
+    ],
+    [
+      4,
+      "LATENCY_CLIFF"
+    ],
+    [
+      5,
+      "LATENCY_CLIFF"
+    ],
+    [
+      6,
+      "LATENCY_CLIFF"
+    ],
+    [
+      7,
+      "LATENCY_CLIFF"
+    ]
+  ],
+  "api_exited": 0,
+  "probe_labels": {
+    "OK": 5
+  },
+  "cross_instance": []
+}

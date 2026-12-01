@@ -1,0 +1,100 @@
+{
+  "vfault": "0.1.0",
+  "vllm": "0.33.0",
+  "openai_sdk": "3.60.0",
+  "httpx": "0.29.0",
+  "gpu": "NVIDIA H100 80GB HBM3, 595.71.05, 81559 MiB",
+  "model": "$VF_ROOT/models/Llama-3.1-8B-Instruct",
+  "spec": {
+    "id": "F07_cuda_oom_balloon_cached",
+    "title": "GPU memory filled, allocator cache left to vLLM",
+    "hypothesis": "vLLM pre-reserves KV cache and keeps its activation blocks cached, so taking only the device's free memory does not cause an OOM: every request is OK.",
+    "fault": {
+      "kind": "cuda_oom_balloon",
+      "trigger": {
+        "request_index": 3,
+        "after_output_tokens": 32
+      },
+      "params": {
+        "leave_mib": 0,
+        "hold_steps": -1,
+        "empty_cache": false
+      }
+    },
+    "workload": {
+      "n_requests": 8,
+      "shots": 8,
+      "max_tokens": 256,
+      "stream": true,
+      "seed": 0,
+      "admission_barrier": true
+    },
+    "server_args": [
+      "--max-model-len",
+      "8192"
+    ],
+    "server_env": {
+      "VLLM_BATCH_INVARIANT": "1",
+      "VLLM_USE_FLASHINFER_SAMPLER": "0"
+    },
+    "trial_server_args": null,
+    "trials": 5,
+    "baseline_runs": 3,
+    "client_read_timeout_s": 120.0,
+    "post_fault_probe": true,
+    "ft_retry_after_s": null
+  },
+  "spec_digest": "2204d642925c",
+  "gsm8k_commit": "3101c7d5072418e28b9008a6636bde82a006892c",
+  "items": [
+    {
+      "index": 0,
+      "test_row": 788,
+      "gold": "100",
+      "prompt_chars": 4012
+    },
+    {
+      "index": 1,
+      "test_row": 861,
+      "gold": "30",
+      "prompt_chars": 4070
+    },
+    {
+      "index": 2,
+      "test_row": 82,
+      "gold": "623",
+      "prompt_chars": 3932
+    },
+    {
+      "index": 3,
+      "test_row": 530,
+      "gold": "36",
+      "prompt_chars": 4131
+    },
+    {
+      "index": 4,
+      "test_row": 1047,
+      "gold": "10",
+      "prompt_chars": 4136
+    },
+    {
+      "index": 5,
+      "test_row": 995,
+      "gold": "12",
+      "prompt_chars": 3994
+    },
+    {
+      "index": 6,
+      "test_row": 829,
+      "gold": "14000",
+      "prompt_chars": 4128
+    },
+    {
+      "index": 7,
+      "test_row": 621,
+      "gold": "3000",
+      "prompt_chars": 4031
+    }
+  ],
+  "started": "2026-12-01T13:21:10-0500"
+}

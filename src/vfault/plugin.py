@@ -140,8 +140,10 @@ class _Injector:
 
         # empty_cache=True first returns the caching allocator's free-but-reserved blocks
         # to the device, so the balloon can take them: the next activation that needs a
-        # fresh segment then hits a real cudaMalloc failure. empty_cache=False leaves
-        # those blocks to vLLM, which is what an outside co-tenant would face.
+        # fresh segment then hits a real cudaMalloc failure. empty_cache=False does NOT
+        # leave those blocks to vLLM: the balloon allocates through the same caching
+        # allocator and takes cached free blocks first (catalogue job 24370178: F07 equals
+        # F06). Outside pressure is modelled by the ext_gpu_hog co-tenant (F08) instead.
         if self.params.get("empty_cache", True):
             torch.cuda.empty_cache()
         # Leave `leave_mib` free; 0 means "take everything the allocator can get".

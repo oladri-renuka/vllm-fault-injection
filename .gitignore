@@ -1,8 +1,14 @@
 __pycache__/
 *.egg-info/
 .pytest_cache/
-results/*
+# Raw recordings stay on the cluster; the generated catalogue and the per-experiment summary and
+# metadata are kept, so every claim in FINDINGS.md points at a file in the repo.
+results/**
+!results/*/
 !results/.gitkeep
+!results/CATALOGUE.md
+!results/*/summary.json
+!results/*/meta.json
 vfault-*.out
 data/
 models/

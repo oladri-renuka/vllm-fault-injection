@@ -1,0 +1,54 @@
+{
+  "id": "F09_engine_stall_10s",
+  "title": "Engine busy loop blocked for 10 s",
+  "kind": "engine_stall",
+  "trigger_side": "engine",
+  "baseline_deterministic": 8,
+  "baseline_of": 8,
+  "trials": 5,
+  "label_counts": {
+    "LATENCY_CLIFF": 40
+  },
+  "reproducible_labels": "5/5",
+  "reproducible_labels_and_token_counts": "5/5",
+  "grief_quorum_met": true,
+  "modal_signature": [
+    [
+      0,
+      "LATENCY_CLIFF"
+    ],
+    [
+      1,
+      "LATENCY_CLIFF"
+    ],
+    [
+      2,
+      "LATENCY_CLIFF"
+    ],
+    [
+      3,
+      "LATENCY_CLIFF"
+    ],
+    [
+      4,
+      "LATENCY_CLIFF"
+    ],
+    [
+      5,
+      "LATENCY_CLIFF"
+    ],
+    [
+      6,
+      "LATENCY_CLIFF"
+    ],
+    [
+      7,
+      "LATENCY_CLIFF"
+    ]
+  ],
+  "api_exited": 0,
+  "probe_labels": {
+    "OK": 5
+  },
+  "cross_instance": []
+}

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Smoke test, ~40-55 min on one H100 (two of the four experiments restart the server per trial): the fault-free control (does the harness report OK
+# Smoke test, ~40-55 min on one H100 once the runtime is staged (scripts/stage_runtime.sh) (two of the four experiments restart the server per trial): the fault-free control (does the harness report OK
 # for everything?) and one fault from each trigger side, 2 trials each.
 #   sbatch -A <account> slurm/smoke.sbatch     (defaults: -p gpu-h100 --gres=gpu:h100:1)
 #SBATCH --job-name=vfault-smoke
-#SBATCH --time=01:30:00
+#SBATCH --time=02:00:00
 #SBATCH --partition=gpu-h100
 #SBATCH --gres=gpu:h100:1
 #SBATCH --ntasks=1
@@ -14,6 +14,8 @@ set -euo pipefail
 : "${VF_ROOT:?export VF_ROOT before sbatch (sbatch forwards the environment)}"
 source "$VF_ROOT/env.sh"
 cd "$VF_REPO"
+# Import vLLM from node-local disk, not scratch (see scripts/stage_runtime.sh for why).
+source scripts/stage_runtime.sh stage
 # Shared GPU nodes can host other jobs: derive a port nobody else is likely to hold.
 PORT=$((20000 + SLURM_JOB_ID % 20000))
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv

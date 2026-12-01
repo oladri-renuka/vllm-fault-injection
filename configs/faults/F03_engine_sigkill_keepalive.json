@@ -5,6 +5,7 @@
   ],
   "server_env": {
     "VLLM_BATCH_INVARIANT": "1",
+    "VLLM_USE_FLASHINFER_SAMPLER": "0",
     "VLLM_KEEP_ALIVE_ON_ENGINE_DEATH": "1"
   },
   "workload": {

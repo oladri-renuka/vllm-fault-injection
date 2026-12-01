@@ -1,0 +1,57 @@
+{
+  "id": "F13_preempt_all_no_invariance",
+  "title": "F11 without batch invariance",
+  "kind": "preempt_all",
+  "trigger_side": "engine",
+  "baseline_deterministic": 8,
+  "baseline_of": 8,
+  "trials": 5,
+  "label_counts": {
+    "LATENCY_CLIFF": 6,
+    "CORRUPTED": 10,
+    "NUMERIC_DIVERGENCE": 15,
+    "OK": 9
+  },
+  "reproducible_labels": "3/5",
+  "reproducible_labels_and_token_counts": "3/5",
+  "grief_quorum_met": false,
+  "modal_signature": [
+    [
+      0,
+      "OK"
+    ],
+    [
+      1,
+      "CORRUPTED"
+    ],
+    [
+      2,
+      "NUMERIC_DIVERGENCE"
+    ],
+    [
+      3,
+      "OK"
+    ],
+    [
+      4,
+      "NUMERIC_DIVERGENCE"
+    ],
+    [
+      5,
+      "CORRUPTED"
+    ],
+    [
+      6,
+      "OK"
+    ],
+    [
+      7,
+      "NUMERIC_DIVERGENCE"
+    ]
+  ],
+  "api_exited": 0,
+  "probe_labels": {
+    "OK": 5
+  },
+  "cross_instance": []
+}

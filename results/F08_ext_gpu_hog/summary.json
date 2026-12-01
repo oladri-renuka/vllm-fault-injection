@@ -1,0 +1,55 @@
+{
+  "id": "F08_ext_gpu_hog",
+  "title": "Co-tenant process grabs the GPU's free memory",
+  "kind": "ext_gpu_hog",
+  "trigger_side": "client",
+  "baseline_deterministic": 8,
+  "baseline_of": 8,
+  "trials": 5,
+  "label_counts": {
+    "OK": 32,
+    "LATENCY_CLIFF": 8
+  },
+  "reproducible_labels": "4/5",
+  "reproducible_labels_and_token_counts": "4/5",
+  "grief_quorum_met": true,
+  "modal_signature": [
+    [
+      0,
+      "OK"
+    ],
+    [
+      1,
+      "OK"
+    ],
+    [
+      2,
+      "OK"
+    ],
+    [
+      3,
+      "OK"
+    ],
+    [
+      4,
+      "OK"
+    ],
+    [
+      5,
+      "OK"
+    ],
+    [
+      6,
+      "OK"
+    ],
+    [
+      7,
+      "OK"
+    ]
+  ],
+  "api_exited": 0,
+  "probe_labels": {
+    "OK": 5
+  },
+  "cross_instance": []
+}

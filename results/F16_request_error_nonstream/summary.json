@@ -1,0 +1,55 @@
+{
+  "id": "F16_request_error_nonstream",
+  "title": "Per-request error, non-streaming",
+  "kind": "request_error",
+  "trigger_side": "engine",
+  "baseline_deterministic": 8,
+  "baseline_of": 8,
+  "trials": 5,
+  "label_counts": {
+    "OK": 35,
+    "CLEAN_ERROR": 5
+  },
+  "reproducible_labels": "5/5",
+  "reproducible_labels_and_token_counts": "5/5",
+  "grief_quorum_met": true,
+  "modal_signature": [
+    [
+      0,
+      "OK"
+    ],
+    [
+      1,
+      "OK"
+    ],
+    [
+      2,
+      "OK"
+    ],
+    [
+      3,
+      "CLEAN_ERROR"
+    ],
+    [
+      4,
+      "OK"
+    ],
+    [
+      5,
+      "OK"
+    ],
+    [
+      6,
+      "OK"
+    ],
+    [
+      7,
+      "OK"
+    ]
+  ],
+  "api_exited": 0,
+  "probe_labels": {
+    "OK": 5
+  },
+  "cross_instance": []
+}

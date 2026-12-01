@@ -1,0 +1,75 @@
+{
+  "id": "F18_ext_sigkill_api",
+  "title": "API-server (front end) SIGKILL mid-stream",
+  "kind": "ext_sigkill_api",
+  "trigger_side": "client",
+  "baseline_deterministic": 8,
+  "baseline_of": 8,
+  "trials": 5,
+  "label_counts": {
+    "DROPPED": 40
+  },
+  "reproducible_labels": "5/5",
+  "reproducible_labels_and_token_counts": "4/5",
+  "grief_quorum_met": true,
+  "modal_signature": [
+    [
+      0,
+      "DROPPED"
+    ],
+    [
+      1,
+      "DROPPED"
+    ],
+    [
+      2,
+      "DROPPED"
+    ],
+    [
+      3,
+      "DROPPED"
+    ],
+    [
+      4,
+      "DROPPED"
+    ],
+    [
+      5,
+      "DROPPED"
+    ],
+    [
+      6,
+      "DROPPED"
+    ],
+    [
+      7,
+      "DROPPED"
+    ]
+  ],
+  "api_exited": 5,
+  "probe_labels": {
+    "SERVER_DOWN": 5
+  },
+  "cross_instance": [
+    {
+      "instance": 1,
+      "identical": 8,
+      "of": 8
+    },
+    {
+      "instance": 2,
+      "identical": 8,
+      "of": 8
+    },
+    {
+      "instance": 3,
+      "identical": 8,
+      "of": 8
+    },
+    {
+      "instance": 4,
+      "identical": 8,
+      "of": 8
+    }
+  ]
+}

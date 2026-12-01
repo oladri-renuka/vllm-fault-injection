@@ -155,6 +155,7 @@ echo "== [4/5] tests (incl. every vLLM hook checked against the installed 0.33.0
 echo "== [5/5] writing $VF_ROOT/env.sh"
 cat > "$VF_ROOT/env.sh" <<EOF
 # source this in every job
+export VF_ROOT="$VF_ROOT"   # stage_runtime.sh and the sbatch files read it
 unset PYTHONPATH PYTHONHOME PYTHONSTARTUP
 export PYTHONNOUSERSITE=1
 source "$VF_ROOT/venv/bin/activate"

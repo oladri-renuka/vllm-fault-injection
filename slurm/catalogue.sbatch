@@ -15,6 +15,8 @@ set -euo pipefail
 : "${VF_ROOT:?export VF_ROOT before sbatch (sbatch forwards the environment)}"
 source "$VF_ROOT/env.sh"
 cd "$VF_REPO"
+# Import vLLM from node-local disk, not scratch (see scripts/stage_runtime.sh for why).
+source scripts/stage_runtime.sh stage
 # Shared GPU nodes can host other jobs: derive a port nobody else is likely to hold.
 PORT=$((20000 + SLURM_JOB_ID % 20000))
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv

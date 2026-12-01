@@ -1,0 +1,75 @@
+{
+  "id": "F04_engine_exception_stream",
+  "title": "Unhandled exception in the engine step",
+  "kind": "engine_exception",
+  "trigger_side": "engine",
+  "baseline_deterministic": 8,
+  "baseline_of": 8,
+  "trials": 5,
+  "label_counts": {
+    "CLEAN_ERROR": 40
+  },
+  "reproducible_labels": "5/5",
+  "reproducible_labels_and_token_counts": "5/5",
+  "grief_quorum_met": true,
+  "modal_signature": [
+    [
+      0,
+      "CLEAN_ERROR"
+    ],
+    [
+      1,
+      "CLEAN_ERROR"
+    ],
+    [
+      2,
+      "CLEAN_ERROR"
+    ],
+    [
+      3,
+      "CLEAN_ERROR"
+    ],
+    [
+      4,
+      "CLEAN_ERROR"
+    ],
+    [
+      5,
+      "CLEAN_ERROR"
+    ],
+    [
+      6,
+      "CLEAN_ERROR"
+    ],
+    [
+      7,
+      "CLEAN_ERROR"
+    ]
+  ],
+  "api_exited": 5,
+  "probe_labels": {
+    "SERVER_DOWN": 5
+  },
+  "cross_instance": [
+    {
+      "instance": 1,
+      "identical": 8,
+      "of": 8
+    },
+    {
+      "instance": 2,
+      "identical": 8,
+      "of": 8
+    },
+    {
+      "instance": 3,
+      "identical": 8,
+      "of": 8
+    },
+    {
+      "instance": 4,
+      "identical": 8,
+      "of": 8
+    }
+  ]
+}
