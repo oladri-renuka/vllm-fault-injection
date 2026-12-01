@@ -25,12 +25,24 @@ commands are in `results/CATALOGUE.md`. The labels are defined in `src/vfault/cl
   was refused at startup). In all three exceptions the tokens were identical in every trial,
   and only the latency label varied: F12 and F13 3/5 (see §4), F08 4/5 (see §5).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/reproducibility_dark.png">
+  <img alt="Dot plot: trials (of 5) reproducing the modal outcome per fault; 5/5 except F08, F12, F13 (latency label only) and F17, F18 (token count at a client-side kill)." src="docs/figures/reproducibility_light.png">
+</picture>
+
 ## 2. Headline: no silent truncation; every crash is loud
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/outcomes_dark.png">
+  <img alt="Stacked bars: for each of 21 faults, the outcome of its 40 trial requests and whether the server exited. Every crash is a clean error; only F13 has silent damage, at bf16 ties." src="docs/figures/outcomes_light.png">
+</picture>
 
 The question was when damage reaches a client looking like success. Across all 20
 experiments that ran, the openai SDK, replaying the exact recorded bytes, raised an
-exception for **every** damaged response. No response was truncated while ending with a
-normal `finish_reason`.
+exception for **every** request that a crash, kill or error cut short. No response was
+truncated while ending with a normal `finish_reason`. The SDK accepted only 10 of the 800
+trial responses as success despite their tokens differing from the baseline. All 10 are in
+F13, at tokens tied at bf16 precision (§4).
 
 | Fault | Requests failed | Client sees | Server afterwards |
 |---|---|---|---|

@@ -18,6 +18,13 @@ reproduction commands are in `results/CATALOGUE.md`. In short:
 - **The one silent-truncation path found in the source** (fault-tolerance aborts) cannot be
   enabled on a single GPU.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/outcomes_dark.png">
+  <img alt="Stacked bars: for each of 21 faults, the outcome of its 40 trial requests and whether the server exited. Every crash is a clean error; only F13 has silent damage, at bf16 ties." src="docs/figures/outcomes_light.png">
+</picture>
+
+Figures are drawn from `results/*/summary.json` by `scripts/make_figures.py`.
+
 ## Why this, next to Faultline
 
 [Faultline](https://faultline-project.github.io/website/) (Liu, Mazurek et al.) is "an
